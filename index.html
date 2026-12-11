@@ -2616,7 +2616,7 @@ body.modal-open {
         <h2 id="order-title">EyeCare Drops की जानकारी प्राप्त करें</h2>
 
         <div class="order-card-container">
-          <form class="order-form" id="lead-form" action="thankyou.html" method="GET">
+          <form class="order-form" id="lead-form" action="thankyou.html" method="GET" autocomplete="off">
             <!-- Full Name Field -->
             <div class="form-group">
               <label for="user-name" class="form-label">
@@ -2633,7 +2633,7 @@ body.modal-open {
                   placeholder="अपना पूरा नाम दर्ज करें।"
                   pattern="[A-Za-z\u0900-\u097F\s]{2,50}"
                   title="कृपया केवल अक्षर (Letters) ही दर्ज करें"
-                  autocomplete="name"
+                  autocomplete="chrome-off"
                   required
                 >
               </div>
@@ -2657,30 +2657,9 @@ body.modal-open {
                   maxlength="10"
                   inputmode="numeric"
                   title="मोबाइल नंबर 6, 7, 8 या 9 से शुरू होना चाहिए और पूरे 10 अंक होने चाहिए"
-                  autocomplete="tel"
+                  autocomplete="chrome-off"
                   required
                 >
-              </div>
-            </div>
-
-            <!-- Delivery Address Field -->
-            <div class="form-group">
-              <label for="user-address" class="form-label">
-                <span>डिलीवरी पता</span>
-                <span class="required-star">*</span>
-              </label>
-              <div class="input-wrap">
-                <textarea
-                  id="user-address"
-                  name="address"
-                  class="form-input"
-                  placeholder="अपना पूरा डिलीवरी पता दर्ज करें।"
-                  minlength="10"
-                  maxlength="500"
-                  rows="3"
-                  autocomplete="street-address"
-                  required
-                ></textarea>
               </div>
             </div>
 
@@ -3072,7 +3051,6 @@ document.addEventListener("keydown", (e) => {
 const orderForm = document.getElementById("lead-form");
 const nameInput = document.getElementById("user-name");
 const phoneInput = document.getElementById("user-phone");
-const addressInput = document.getElementById("user-address");
 const ordersEndpoint = "https://script.google.com/macros/s/AKfycbwapezCkZ3069IWB0P1tEFyAl82X2vnhVzc7I49pdbLXGpPmFMYUpiPLBE-xiRF2Jfi/exec";
 
 if (nameInput) {
@@ -3129,19 +3107,12 @@ if (phoneInput) {
   });
 }
 
-if (addressInput) {
-  addressInput.addEventListener("input", () => {
-    addressInput.setCustomValidity("");
-  });
-}
-
 if (orderForm) {
   orderForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const nameVal = nameInput ? nameInput.value.trim() : "";
     const phoneVal = phoneInput ? phoneInput.value.trim() : "";
-    const addressVal = addressInput ? addressInput.value.replace(/\s+/g, " ").trim() : "";
 
     // Name Validation
     if (!nameVal || !/^[A-Za-z\u0900-\u097F\s]{2,50}$/.test(nameVal)) {
@@ -3169,17 +3140,6 @@ if (orderForm) {
     }
     if (phoneInput) phoneInput.setCustomValidity("");
 
-    // Address Validation
-    if (!addressVal || addressVal.length < 10) {
-      if (addressInput) {
-        addressInput.setCustomValidity("कृपया कम से कम 10 अक्षरों का पूरा पता दर्ज करें।");
-        addressInput.reportValidity();
-        addressInput.focus();
-      }
-      return;
-    }
-    if (addressInput) addressInput.setCustomValidity("");
-
     const submitButton = orderForm.querySelector("button[type='submit']");
     if (submitButton) {
       submitButton.disabled = true;
@@ -3189,8 +3149,7 @@ if (orderForm) {
     try {
       const payload = new URLSearchParams({
         name: nameVal,
-        phone: phoneVal,
-        address: addressVal
+        phone: phoneVal
       });
 
       // Apps Script accepts this cross-origin POST; no-cors prevents browser CORS blocking.
